@@ -60,7 +60,7 @@ description: >-
 - **Ban the backgrounds that force manual work**: no white/light-gray/soft studio sweep, no seamless paper, no floor line, no gradient, no vignette, no particles or light rays crossing the silhouette. One subject per file, nothing cropped.
 - **Verify alpha before QA**: `mode == "RGBA"`, `alpha.getextrema() == (0, 255)`, all four corners `alpha == 0`. A flattened/opaque file = failed generation → regenerate the same subject as Tier B; **do not** patch it by hand.
 - **One-pass key parameters**: `transparent_holes=True` with calibrated `min_hole_px` (`120–3500`) and `strip_mid_neutral=False` on dark-haired/dark-suited subjects so interior gaps (underarms, chair legs, brass rings, dividers) become 100% transparent without eating into dark clothing or beards.
-- **Never audit cutouts on a gray checkerboard** (gray hides `#808080` matte residue). Always render Gate 1 contact sheets on a **high-contrast Emerald Checkerboard** (`(30, 155, 110)` / `(55, 200, 145)`) and inspect via `read_file` + `collage-qa-reviewer`.
+- **Never audit cutouts on a gray checkerboard** (gray hides `#808080` matte residue). Always render Gate 1 contact sheets on a **high-contrast Emerald Checkerboard** (`(30, 155, 110)` / `(55, 200, 145)`) and inspect them yourself with `read_file` against the Gate 1 checklist in step 5 — no external reviewer agent is required or assumed.
 
 ### 4. Subtle Bottom Editorial Captions & Self-Contained Fonts
 - Place captions at the **bottom** (`bottom: 160px; width: 580px; font-size: 19px; line-height: 1.38; letter-spacing: 0.08em`), uppercase `Cinzel` / `Cormorant Garamond` in warm cream `#f4f2ec` over a soft elliptical dark shadow gradient (`radial-gradient(ellipse at 50% 50%, rgba(0,0,0,0.68) 0%, rgba(0,0,0,0.34) 60%, transparent 84%)`) — **never** middle-of-screen over faces and **never** SaaS pill boxes. Keep every cue to **1–2 balanced lines** (use concise digits like `1633` instead of wrapping an orphan word onto a 3rd line). Keep `.wm` subtle at `12px` (`bottom: 60px`).
@@ -81,7 +81,12 @@ description: >-
 - **Mandatory Pre-Render Gate (DO NOT Render MP4 Unprompted)**:
   1. Run `npx -y hyperframes lint "<studio_root>" --include-unmounted` and `npx -y hyperframes lint "<episode_dir>"` → must return **`0 errors, 0 warnings`**.
   2. Capture Gate 1 (`gate1_cutouts*.png`, `gate1_papers.png`), Gate 2 (`24` scene frames → `gate2_sheet.png`), Seam Pairs (`[OUT]`/`[IN]` ±42ms around every scene cut → `gate2_seams.png`), and mid-transition frames across frameless glides/cranes.
-  3. Audit with `collage-qa-reviewer` (`Model: "flash"`) until **`VERDICT: PASS`**.
+  3. **Audit every sheet yourself with `read_file`** and work through the checklist below. Do not delegate this to an external reviewer agent — the gate is yours to run. Re-generate or re-key the offending asset and re-capture until all items hold, then write the literal line **`VERDICT: PASS`** in your response before moving to step 4. If any item fails, write `VERDICT: FAIL` with the failing asset named, fix it, and re-audit — never render MP4 on a FAIL.
+     - **Gate 1 cutouts** (`gate1_cutouts*.png`, on the Emerald Checkerboard): every subject fully transparent outside its silhouette; **zero `#808080` matte residue**; **zero green fringe or halo** along edges, hair and fine detail; interior gaps (underarms, chair legs, brass rings, dividers) genuinely transparent; dark clothing, beards and hair **not** eaten away by the key; nothing cropped at the sheet edge.
+     - **Gate 1 papers** (`gate1_papers.png`): all four ornaments show organic all-torn deckled edges with **no straight vertical border**; grain overlay is even and free of banding.
+     - **Gate 2** (`gate2_sheet.png`, 24 scene frames): subject fills ≥ ⅓ frame height at key moments; captions never cover the subject; no color-on-same-color (e.g. red on red); nothing too dark to read; **no empty frame at any transition**.
+     - **Seam pairs** (`gate2_seams.png`, `[OUT]`/`[IN]` ±42 ms around every cut): each scene `N` `[OUT]` state matches scene `N+1` `[IN]` state `1:1` at `t=0` — no jump, no double image, no flash.
+     - **Mid-transition frames** across every frameless glide/crane/portal: continuous parallax with no seam line, no blank gap, and no element popping in or out mid-move.
   4. Start/verify `npx -y hyperframes preview --foreground --no-open --port=3003` (`IsDaemon: true`) and **stop for user review in HyperFrames Studio** before running `hyperframes render` to MP4 (unless the user explicitly says to render immediately).
 
 ### 7. Unique Episode Title Registry (No Duplicate Titles)
@@ -112,4 +117,4 @@ description: >-
    - Follow the exact CSS/GSAP patterns in [references/transition-and-visual-catalog.md](./references/transition-and-visual-catalog.md). Every scene `N` embeds the exact `1:1` `t=0` state of scene `N+1` inside `.portal-inner`.
    - Register `compositions/<slug>.html` in the unified root Studio.
 5. **Lint, Gate 2 + Seam QA & Live Studio Preview**:
-   - Verify `0 errors, 0 warnings` on `hyperframes lint`, inspect 24-frame + all-seam + mid-pan contact sheets, pass `collage-qa-reviewer` (`VERDICT: PASS`), verify HTTP `200` on `http://localhost:3003/#project/<studio>`, and present to the user for approval before rendering MP4.
+   - Verify `0 errors, 0 warnings` on `hyperframes lint`, inspect 24-frame + all-seam + mid-pan contact sheets, run the step 5 Gate checklist yourself until you can write **`VERDICT: PASS`**, verify HTTP `200` on `http://localhost:3003/#project/<studio>`, and present to the user for approval before rendering MP4.

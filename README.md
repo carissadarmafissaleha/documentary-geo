@@ -22,7 +22,7 @@ This skill orchestrates several external tools. **It will not run end-to-end on 
 | `archive.org` access | Mandatory real archival media per episode | — |
 | Openverse access | CC0 non-musical ambient drone source | — |
 
-> **Known gap — `collage-qa-reviewer`.** SKILL.md invokes a `collage-qa-reviewer` agent as a blocking QA gate that must return `VERDICT: PASS`. That agent is **not bundled in this repo** and was not found in a standard skill/agent install. Until you supply it, either expect the workflow to stall at the QA gate or relax those steps manually.
+> **QA gate is self-run — no external agent needed.** Earlier revisions of `SKILL.md` delegated the blocking cutout/seam QA gate to a `collage-qa-reviewer` agent that is not bundled and may not exist in your install. Step 5 now carries the full checklist inline (Gate 1 cutouts, Gate 1 papers, Gate 2, seam pairs, mid-transition frames): audit each captured sheet yourself with `read_file` and write the literal line `VERDICT: PASS` before rendering. Never render MP4 on a `VERDICT: FAIL`.
 
 Tested against Python 3.15.2, numpy 2.5.4, scipy 1.18.1, Pillow 13.0.0, soundfile 0.14.0, soxr 1.1.0, ffmpeg 9.0.2.
 
