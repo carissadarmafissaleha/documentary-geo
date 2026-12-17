@@ -1,0 +1,26 @@
+# --- Per-user production state ---
+# Holds your real episode titles, slugs, dates, durations and planned episodes.
+# The skill creates it on first use; it is never meant to be published.
+references/episode-registry.md
+
+# Python build artifacts
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Generated episode media / project output
+*.wav
+*.mp3
+*.mp4
+compositions/
+raw_assets/
+audit/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
